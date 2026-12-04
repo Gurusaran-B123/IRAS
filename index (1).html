@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Gallery</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Poppins:wght@300;500&display=swap">
+  <style>
+:root {
+  --gold: #d4af37;
+  --gold-light: #f9e79f;
+  --silver: #c0c0c0;
+  --silver-light: #f4f4f4;
+  --dark: #121214;
+  --metal: linear-gradient(135deg, #d4af37, #f9e79f, #c0c0c0, #f4f4f4, #d4af37);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  font-family: Poppins, sans-serif;
+  color: var(--silver-light);
+  background: linear-gradient(-45deg, #0d0d0f, #2b2514, #26262b, #121214);
+  background-size: 400% 400%;
+  animation: flow 15s ease infinite;
+  min-height: 100vh;
+}
+
+@keyframes flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.shine {
+  background: var(--metal);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+@keyframes shine { to { background-position: 300% center; } }
+
+/* Loader */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: var(--dark);
+  transition: opacity .6s, visibility .6s;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+.ring { position: relative; width: 90px; height: 90px; display: grid; place-items: center; }
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid transparent;
+  border-top-color: var(--gold);
+  border-bottom-color: var(--silver);
+  animation: spin 1s linear infinite;
+}
+.ring i { font-size: 2rem; color: var(--gold); animation: pulse 1s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { transform: scale(1.3); color: var(--silver); } }
+
+header { text-align: center; padding: 50px 16px 30px; }
+h1 { font-family: Cinzel, serif; font-size: clamp(2.2rem, 7vw, 4rem); }
+header p { color: var(--silver); font-weight: 300; }
+header i { color: var(--gold); }
+
+/* Gallery */
+#gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 22px;
+  max-width: 1200px;
+  margin: auto;
+  padding: 16px;
+}
+.card {
+  padding: 3px;
+  border-radius: 16px;
+  background: var(--metal);
+  background-size: 300% 300%;
+  animation: rise .7s ease backwards, flow 6s ease infinite;
+  transition: transform .3s, box-shadow .3s;
+}
+.card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(212, 175, 55, .4); }
+@keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.95); } }
+.inner { background: var(--dark); border-radius: 14px; overflow: hidden; }
+.view { display: block; width: 100%; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
+.view img { display: block; width: 100%; height: 240px; object-fit: cover; transition: transform .5s; }
+.card:hover .view img { transform: scale(1.1); }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; }
+.bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions { display: flex; gap: 8px; }
+
+/* Buttons */
+.btn-icon, .btn-gold {
+  border: 0;
+  cursor: pointer;
+  color: #1a1a1a;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--silver));
+  text-decoration: none;
+  transition: transform .2s, filter .2s;
+}
+.btn-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
+.btn-gold { display: inline-flex; gap: 8px; padding: 10px 22px; border-radius: 30px; font-weight: 500; }
+.btn-icon:hover, .btn-gold:hover { transform: scale(1.1); filter: brightness(1.1); }
+
+/* Lightbox */
+#lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 10, .95);
+  animation: fade .3s;
+}
+@keyframes fade { from { opacity: 0; } }
+figure { text-align: center; padding: 0 60px; }
+#big { max-width: 100%; max-height: 72vh; border: 3px solid var(--gold); border-radius: 12px; animation: rise .4s; }
+figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin-top: 16px; }
+#close { position: absolute; top: 16px; right: 16px; }
+#prev, #next { position: absolute; top: 50%; }
+#prev { left: 12px; }
+#next { right: 12px; }
+
+#top { position: fixed; right: 18px; bottom: 18px; opacity: 0; visibility: hidden; }
+#top.show { opacity: 1; visibility: visible; }
+
+#empty { text-align: center; padding: 40px 16px; color: var(--silver); }
+footer { text-align: center; padding: 30px; color: var(--silver); }
+
+/* ===== Gold & silver background and text ===== */
+    body { color: #4a3800; background: linear-gradient(-45deg, #d4af37, #f9e79f, #c0c0c0, #f4f4f4); background-size: 400% 400%; }
+    .shine { background-image: linear-gradient(135deg, #4a3800, #8a6a08, #4d4d55, #8a6a08, #4a3800); }
+    h1 { filter: drop-shadow(0 2px 0 #fff8d6); }
+    header p, header i, #empty, footer { color: #4a3800; font-weight: 500; }
+    #loader { background: linear-gradient(135deg, #f9e79f, #e8e8e8, #d4af37); }
+    .ring::before { border-top-color: #8a6a08; border-bottom-color: #6e6e78; }
+    .ring i { color: #8a6a08; }
+    .card { box-shadow: 0 6px 18px rgba(74, 56, 0, .25); }
+    .inner { background: linear-gradient(135deg, #f4f4f4, #c0c0c0); }
+    .bar span { color: #4a3800; font-weight: 500; }
+    .btn-icon, .btn-gold { color: #2e2300; box-shadow: 0 0 0 2px #8a6a08; }
+    #lightbox { background: linear-gradient(135deg, #f4f4f4, #c0c0c0, #f9e79f, #d4af37); }
+    #big { border-color: #8a6a08; }
+    #caption { color: #4a3800; font-weight: 500; }
+
+    /* ===== Static gradients (no movement) ===== */
+    body { background: linear-gradient(135deg, #d4af37, #f9e79f, #f4f4f4, #c0c0c0) fixed; animation: none; }
+    .shine { background-size: 100% auto; animation: none; }
+    .card { background-size: 100% 100%; animation: rise .7s ease backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+  </style>
+</head>
+<body>
+
+  <div id="loader" role="status" aria-label="Loading">
+    <div class="ring"><i class="bi bi-gem"></i></div>
+    <p class="shine">Loading Gallery...</p>
+  </div>
+
+  <header>
+    <h1 class="shine">My Gallery</h1>
+    <p><i class="bi bi-stars"></i> Tap a picture to view it, or download it <i class="bi bi-stars"></i></p>
+  </header>
+
+  <main>
+    <div id="gallery"></div>
+    <p id="empty" hidden><i class="bi bi-images"></i> No images found. Add img1.jpg or img1.png to the images folder.</p>
+  </main>
+
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <button class="btn-icon" id="close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    <button class="btn-icon" id="prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+    <figure>
+      <img id="big" src="" alt="">
+      <figcaption>
+        <span id="caption"></span>
+        <a id="download" class="btn-gold" href="#" download><i class="bi bi-download"></i> Download</a>
+      </figcaption>
+    </figure>
+    <button class="btn-icon" id="next" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+  </div>
+
+  <button class="btn-icon" id="top" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
+
+  <footer>&copy; <span id="year"></span> My Gallery</footer>
+
+  <script>
+// ===== SETTINGS =====
+const FOLDER = "images/";   // folder in your GitHub repo
+const MAX_IMAGES = 100;     // checks img1 up to img100
+const EXTENSIONS = ["jpg", "png", "jpeg", "JPG", "PNG"];
+// ====================
+
+const $ = id => document.getElementById(id);
+let images = [];
+let current = 0;
+
+// Resolves with the file path if it loads, otherwise null
+function test(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(src);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function find(n) {
+  for (const ext of EXTENSIONS) {
+    const src = await test(`${FOLDER}img${n}.${ext}`);
+    if (src) return { src, file: `img${n}.${ext}`, name: `img${n}` };
+  }
+  return null;
+}
+
+function addCard(item, index) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.animationDelay = `${(index % 12) * 0.08}s`;
+  card.innerHTML = `
+    <div class="inner">
+      <button class="view" aria-label="View ${item.name}">
+        <img src="${item.src}" alt="${item.name}" loading="lazy">
+      </button>
+      <div class="bar">
+        <span>${item.file}</span>
+        <div class="actions">
+          <button class="btn-icon see" aria-label="View"><i class="bi bi-eye"></i></button>
+          <a class="btn-icon" href="${item.src}" download="${item.file}" aria-label="Download"><i class="bi bi-download"></i></a>
+        </div>
+      </div>
+    </div>`;
+  card.querySelectorAll(".view, .see").forEach(b => b.onclick = () => open(index));
+  $("gallery").appendChild(card);
+}
+
+async function load() {
+  // Checks all numbers at the same time, so gaps in numbering are fine
+  const results = await Promise.all(
+    Array.from({ length: MAX_IMAGES }, (_, i) => find(i + 1))
+  );
+  images = results.filter(Boolean);
+  images.forEach(addCard);
+  $("empty").hidden = images.length > 0;
+  $("loader").classList.add("done");
+}
+
+function show() {
+  const item = images[current];
+  $("big").src = item.src;
+  $("big").alt = item.name;
+  $("caption").textContent = `${item.file}  (${current + 1}/${images.length})`;
+  $("download").href = item.src;
+  $("download").download = item.file;
+}
+
+function open(i) {
+  current = i;
+  show();
+  $("lightbox").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function close() {
+  $("lightbox").hidden = true;
+  document.body.style.overflow = "";
+}
+
+function move(step) {
+  current = (current + step + images.length) % images.length;
+  show();
+}
+
+$("close").onclick = close;
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("lightbox").onclick = e => { if (e.target.id === "lightbox") close(); };
+
+document.addEventListener("keydown", e => {
+  if ($("lightbox").hidden) return;
+  if (e.key === "Escape") close();
+  if (e.key === "ArrowLeft") move(-1);
+  if (e.key === "ArrowRight") move(1);
+});
+
+// Swipe on mobile
+let startX = 0;
+$("lightbox").addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
+$("lightbox").addEventListener("touchend", e => {
+  const diff = e.changedTouches[0].clientX - startX;
+  if (Math.abs(diff) > 50) move(diff > 0 ? -1 : 1);
+});
+
+window.addEventListener("scroll", () => $("top").classList.toggle("show", scrollY > 300));
+$("top").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+$("year").textContent = new Date().getFullYear();
+load();
+  </script>
+</body>
+</html>
