@@ -1,246 +1,933 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Gallery</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
-  <style>
-    :root { --ink:#23232a; --mute:#5d5d68; --gold:linear-gradient(135deg,#f7e08a,#d4af37 60%,#bf9b2c); }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    [hidden] { display:none !important; }
-    html { scroll-behavior:smooth; }
-    body { font-family:Poppins,sans-serif; color:var(--ink); min-height:100vh; padding-left:272px;
-      background:linear-gradient(135deg,#f6f6f8,#d6d6dd 55%,#eeeef2) fixed; }
-    #side { position:fixed; top:16px; bottom:16px; left:16px; width:240px; z-index:40; display:flex; flex-direction:column; gap:12px; padding:24px 16px;
-      border-radius:24px; background:rgba(255,255,255,.65); backdrop-filter:blur(14px); border:1px solid #fff; box-shadow:0 12px 40px rgba(40,40,60,.14); }
-    #side h2 { font-size:1.15rem; font-weight:600; padding:0 8px 18px; }
-    #side h2 i { color:#b8942a; }
-    .nav-key, .btn-icon, .btn-gold { border:0; cursor:pointer; color:var(--ink); text-decoration:none; background:var(--gold);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(160,128,30,.3); transition:transform .2s,box-shadow .2s; }
-    .nav-key { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px; font:500 .9rem Poppins,sans-serif; }
-    .nav-key:hover, .btn-icon:hover, .btn-gold:hover { transform:translateY(-2px); box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 18px rgba(160,128,30,.4); }
-    .nav-key:active, .btn-icon:active, .btn-gold:active { transform:none; box-shadow:inset 0 3px 7px rgba(90,70,0,.35); }
-    header { max-width:1200px; margin:auto; padding:56px 24px 16px; }
-    h1 { font-size:clamp(2rem,5vw,3.2rem); font-weight:600; letter-spacing:-.02em; }
-    header p { color:var(--mute); }
-    #gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:24px; max-width:1200px; margin:auto; padding:24px; }
-    .card { position:relative; aspect-ratio:4/5; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(40,40,60,.15); animation:rise .7s ease backwards; }
-    .inner, .view { width:100%; height:100%; }
-    .view { display:block; border:0; padding:0; cursor:zoom-in; }
-    .view img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s; }
-    .card:hover img { transform:scale(1.07); }
-    .bar { position:absolute; left:10px; right:10px; bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 10px 10px 16px;
-      border-radius:16px; background:rgba(255,255,255,.75); backdrop-filter:blur(10px); font-size:.9rem; font-weight:500; }
-    .bar span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .actions { display:flex; gap:8px; }
-    .btn-icon { width:40px; height:40px; flex-shrink:0; border-radius:12px; display:grid; place-items:center; font-size:1.05rem; }
-    .btn-gold { display:inline-flex; gap:8px; padding:11px 22px; border-radius:14px; font-weight:500; }
-    @keyframes rise { from { opacity:0; transform:translateY(30px); } }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    #loader { position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:#e6e6eb; transition:opacity .5s,visibility .5s; }
-    #loader.done { opacity:0; visibility:hidden; }
-    .ring { width:60px; height:60px; border-radius:50%; border:5px solid #fff; border-top-color:#d4af37; animation:spin .9s linear infinite; }
-    #lightbox { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(225,225,232,.92); backdrop-filter:blur(16px); }
-    figure { text-align:center; padding:0 64px; }
-    #big { max-width:100%; max-height:72vh; border-radius:20px; box-shadow:0 20px 60px rgba(30,30,50,.3); animation:rise .4s; }
-    figcaption { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:16px; margin-top:18px; }
-    #close { position:absolute; top:16px; right:16px; }
-    #prev, #next { position:absolute; top:50%; } #prev { left:12px; } #next { right:12px; }
-    #menu { display:none; position:fixed; top:14px; left:14px; z-index:45; }
-    #empty, footer { text-align:center; padding:30px 16px; color:var(--mute); }
-    /* ===== Real metal gold and silver ===== */
-    :root { --gold:linear-gradient(135deg,#8a6623 0%,#bf953f 16%,#fcf6ba 34%,#d4af37 50%,#b38728 64%,#fbf5b7 82%,#aa771c 100%);
-      --silver:linear-gradient(135deg,#8e9096 0%,#d9dadd 18%,#ffffff 32%,#b9bbc0 48%,#e8e9ec 66%,#a3a5ab 84%,#dcdde0 100%); }
-    body, #loader, #lightbox { background:var(--silver); }
-    body { background-attachment:fixed; }
-    #side, .bar { background:linear-gradient(160deg,#fff 0%,#cfd0d4 30%,#f7f7f8 52%,#b4b6bc 76%,#e6e7ea 100%); border:1px solid #fff; }
-    .nav-key, .btn-icon, .btn-gold { color:#2b1d00; border:1px solid #8a6623; text-shadow:0 1px 0 rgba(255,248,200,.7); }
-    #side h2 i, h1 { background:var(--gold); -webkit-background-clip:text; background-clip:text; color:transparent; }
-    #side h2 i { display:inline-block; }
-    h1 { width:fit-content; background-image:linear-gradient(135deg,#6b4a0f,#a67c1e 30%,#d4af37 48%,#8a6623 68%,#b38728); filter:drop-shadow(0 1px 0 #fff); }
-    .card { padding:4px; background:var(--gold); }
-    .inner { border-radius:18px; overflow:hidden; }
-    .ring { border-color:#fff; border-top-color:#b38728; border-right-color:#d4af37; }
-    #big { border:4px solid #bf953f; }
-    header p, footer, #empty { color:#33343a; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selected Works | Gallery</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-    @media (max-width:760px) {
-      body { padding-left:0; }
-      #menu { display:grid; }
-      header { padding-top:76px; }
-      #side { transform:translateX(-120%); visibility:hidden; transition:transform .3s,visibility .3s; padding-top:68px; background:rgba(255,255,255,.95); }
-      #side.open { transform:none; visibility:visible; }
-    }
-    @media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; transition:none !important; } html { scroll-behavior:auto; } }
-  </style>
+<style>
+:root {
+  --gold:#c6a65b;
+  --gold-light:#f4e6bd;
+  --gold-dark:#80652e;
+  --silver:#d9dde1;
+  --ink:#25282c;
+  --sidebar:250px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Segoe UI,Arial,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,#f7f7f6,#e5e8eb,#f4ecd9);
+  min-height:100vh;
+}
+button,a{font:inherit}
+
+/* LOADER */
+.gallery-loader{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#f7f7f6,#dfe3e6,#f4ecd9);
+  transition:.5s;
+}
+.gallery-loader.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.loader-content{text-align:center;padding:20px}
+.loader-ring{
+  width:95px;height:95px;
+  margin:auto;
+  border:4px solid #d5d9dd;
+  border-top-color:#c6a65b;
+  border-right-color:#f0d995;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  animation:spin 1s linear infinite;
+  box-shadow:0 0 25px #c6a65b40;
+}
+.loader-gem{
+  color:#a48645;
+  font-size:32px;
+  animation:reverseSpin 1s linear infinite;
+}
+.loader-content h3{
+  margin-top:25px;
+  font-size:13px;
+  letter-spacing:4px;
+  color:#80652e;
+}
+.loader-content p{font-size:12px;color:#858c92}
+.loader-line{
+  width:150px;height:3px;
+  margin:20px auto;
+  border-radius:10px;
+  background:linear-gradient(90deg,#c6a65b,#fff,#9da4ab);
+  animation:pulse 1s infinite alternate;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes reverseSpin{to{transform:rotate(-360deg)}}
+@keyframes pulse{
+  from{opacity:.3;transform:scaleX(.5)}
+  to{opacity:1;transform:scaleX(1)}
+}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:var(--sidebar);
+  z-index:30;
+  padding:25px 18px;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(155deg,#f4f5f6,#dfe3e6 75%,#e9dfc8);
+  border-right:1px solid #ffffffc9;
+  box-shadow:8px 0 22px #9da4ab30;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:5px 8px 30px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.brand-mark{
+  width:43px;height:43px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:20px;
+  background:linear-gradient(145deg,#f0d995,#9c7a35);
+  box-shadow:4px 5px 10px #aab0b7;
+}
+.brand small{
+  display:block;
+  font-size:9px;
+  letter-spacing:2px;
+  color:#81868b;
+  margin-top:4px;
+}
+.nav-label{
+  padding:12px 10px;
+  color:#9a8a67;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:3px;
+}
+.side-link{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px;
+  margin:4px 0;
+  border-radius:13px;
+  text-decoration:none;
+  color:#656d74;
+  font-size:13px;
+  font-weight:650;
+  transition:.2s;
+}
+.side-link i{font-size:17px;color:#a48645}
+.side-link:hover,.side-link.active{
+  color:#725a2a;
+  background:linear-gradient(145deg,#fff,#e0e3e6);
+  box-shadow:4px 4px 9px #c1c6cb,-4px -4px 9px #fff;
+}
+.side-spacer{flex:1}
+.return-link{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:14px 10px;
+  border-radius:14px;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:800;
+  color:#6f5728;
+  background:linear-gradient(145deg,#fff5d9,#d9c18a);
+  box-shadow:5px 5px 11px #bfc3c7,-5px -5px 11px #fff;
+  transition:.2s;
+}
+.return-link:hover{transform:translateY(-2px)}
+.side-foot{
+  padding:18px 5px 0;
+  text-align:center;
+  color:#969da3;
+  font-size:9px;
+  letter-spacing:2px;
+}
+.side-close{display:none}
+.mobile-bar{display:none}
+
+/* MAIN */
+.main{
+  margin-left:var(--sidebar);
+  min-height:100vh;
+}
+.hero{
+  max-width:1250px;
+  margin:auto;
+  padding:75px 5% 35px;
+  text-align:center;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 15px;
+  border-radius:30px;
+  color:#856b35;
+  background:linear-gradient(145deg,#fff9e9,#e8dfc9);
+  box-shadow:3px 3px 8px #c9cdd1;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+h1{
+  font-size:clamp(38px,6vw,76px);
+  line-height:1;
+  letter-spacing:-3px;
+  margin:22px 0 15px;
+  font-weight:900;
+}
+h1 span{
+  background:linear-gradient(110deg,#80652e,#d8bd78 42%,#858c94 75%,#454b51);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.intro{
+  max-width:590px;
+  margin:auto;
+  color:#737a81;
+  font-size:15px;
+  line-height:1.8;
+}
+.gallery-heading{
+  max-width:1250px;
+  margin:16px auto 22px;
+  padding:0 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.gallery-heading h2{
+  margin:0;
+  font-size:15px;
+  letter-spacing:2px;
+}
+.count{
+  font-size:11px;
+  color:#858c92;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+/* GALLERY CARDS */
+.gallery{
+  max-width:1250px;
+  margin:auto;
+  padding:0 5% 75px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:23px;
+}
+.work-card{
+  min-width:0;
+  padding:10px;
+  border-radius:19px;
+  background:linear-gradient(145deg,#f8f9fa,#dfe3e6);
+  box-shadow:8px 8px 18px #c3c8ce,-8px -8px 18px #fff;
+  transition:.3s;
+  animation:rise .5s both;
+}
+.work-card:hover{
+  transform:translateY(-5px);
+  box-shadow:11px 13px 22px #bcc2c8,-8px -8px 18px #fff;
+}
+.image-wrap{
+  overflow:hidden;
+  aspect-ratio:4/3;
+  border-radius:12px;
+  background:#d8dce0;
+}
+.image-wrap img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  cursor:zoom-in;
+  transition:.5s;
+}
+.work-card:hover .image-wrap img{transform:scale(1.05)}
+.card-info{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:13px 3px 4px;
+  gap:8px;
+}
+.card-info h3{
+  margin:0;
+  font-size:13px;
+  letter-spacing:1px;
+}
+.card-info span{
+  font-size:9px;
+  color:#8a9095;
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+.card-actions{
+  display:flex;
+  gap:8px;
+  padding:10px 2px 2px;
+}
+.action-btn{
+  flex:1;
+  min-width:0;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  padding:11px 8px;
+  border:1px solid #ffffffb8;
+  border-radius:11px;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:750;
+  cursor:pointer;
+  color:#555c62;
+  background:linear-gradient(145deg,#fff,#dce0e3);
+  box-shadow:3px 3px 7px #c2c7cc,-3px -3px 7px #fff;
+  transition:.2s;
+}
+.action-btn i{font-size:14px;color:#9a7c3c}
+.action-btn:hover{transform:translateY(-2px);color:#755b29}
+.action-btn.download{
+  color:#735a27;
+  background:linear-gradient(145deg,#fff5d9,#e4d2a7);
+}
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:60px 20px;
+  color:#7d858d;
+}
+.empty i{font-size:35px;color:var(--gold)}
+footer{
+  text-align:center;
+  padding:24px;
+  color:#8a9095;
+  font-size:10px;
+  letter-spacing:2px;
+  border-top:1px solid #ffffffa8;
+}
+
+/* IMAGE PREVIEW */
+.lightbox{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:#111e;
+  backdrop-filter:blur(9px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.lightbox.open{display:flex}
+.lightbox img{
+  max-width:min(100%,1100px);
+  max-height:85vh;
+  object-fit:contain;
+  border-radius:12px;
+}
+.close-lightbox{
+  position:absolute;
+  top:22px;
+  right:24px;
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:50%;
+  background:#f1e5c9;
+  color:#5e4a20;
+  font-size:22px;
+  cursor:pointer;
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* TABLET */
+@media(max-width:1100px){
+  :root{--sidebar:220px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .sidebar{padding:23px 14px}
+}
+
+/* MOBILE */
+@media(max-width:700px){
+  :root{--sidebar:0px}
+  .mobile-bar{
+    height:62px;
+    position:sticky;
+    top:0;
+    z-index:25;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 17px;
+    background:#e9ecefef;
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid #fff;
+    box-shadow:0 4px 12px #aeb4ba40;
+  }
+  .mobile-brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-weight:850;
+    letter-spacing:2px;
+    font-size:12px;
+  }
+  .mobile-brand i{color:#a48645;font-size:19px}
+  .menu-btn{
+    width:40px;height:40px;
+    border:0;border-radius:12px;
+    background:linear-gradient(145deg,#fff,#dce0e3);
+    box-shadow:4px 4px 8px #c1c6cb,-4px -4px 8px #fff;
+    color:#80652e;
+    font-size:19px;
+  }
+  .sidebar{
+    width:min(285px,84vw);
+    transform:translateX(-110%);
+    transition:transform .3s ease;
+    box-shadow:12px 0 35px #25282c35;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .side-close{
+    display:block;
+    margin-left:auto;
+    border:0;
+    background:transparent;
+    color:#737a81;
+    font-size:20px;
+  }
+  .main{margin-left:0}
+  .hero{padding:48px 6% 27px}
+  .gallery{padding:0 5% 55px;gap:14px}
+  .gallery-heading{padding:0 5%}
+}
+@media(min-width:701px){.side-close{display:none}}
+@media(max-width:440px){
+  .gallery{
+    grid-template-columns:1fr;
+    max-width:420px;
+    gap:17px;
+  }
+  .work-card{padding:9px}
+  .hero{padding-top:42px}
+  .intro{font-size:13px}
+  .gallery-heading h2{font-size:13px}
+  .action-btn{font-size:12px;padding:11px 8px}
+}
+@media(min-width:441px) and (max-width:700px){
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
 </head>
+
 <body>
 
-  <div id="loader" role="status" aria-label="Loading">
-    <div class="ring"></div>
-    <p>Loading Gallery...</p>
+<!-- LOADER -->
+<div class="gallery-loader" id="galleryLoader">
+  <div class="loader-content">
+    <div class="loader-ring">
+      <div class="loader-gem"><i class="bi bi-gem"></i></div>
+    </div>
+    <h3>LOADING OUR WORKS</h3>
+    <p id="loaderMessage">Preparing your gallery...</p>
+    <div class="loader-line"></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark"><i class="bi bi-gem"></i></div>
+    <div>WORKS<small>PORTFOLIO GALLERY</small></div>
+    <button class="side-close" id="sideClose">
+      <i class="bi bi-x-lg"></i>
+    </button>
   </div>
 
-  <button class="btn-icon" id="menu" aria-label="Open menu" aria-expanded="false"><i class="bi bi-list"></i></button>
-  <nav id="side" aria-label="Side menu">
-    <h2><i class="bi bi-gem"></i> My Gallery</h2>
-    <button class="nav-key" id="top"><i class="bi bi-arrow-up-circle"></i> Top</button>
-    <button class="nav-key" id="all"><i class="bi bi-grid"></i> All Images</button>
-    <a class="nav-key main-link" href="#"><i class="bi bi-arrow-left-circle"></i> Return to Main Page</a>
-  </nav>
+  <div class="nav-label">Navigation</div>
 
-  <header>
-    <h1 >My Gallery</h1>
-    <p> Tap a picture to view it, or download it </p>
-  </header>
+  <a class="side-link active" href="#home">
+    <i class="bi bi-grid-1x2-fill"></i> Showcase Gallery
+  </a>
 
-  <main>
-    <div id="gallery"></div>
-    <p id="empty" hidden><i class="bi bi-images"></i> No images found. Add img1.jpg or img1.png to the images folder.</p>
-  </main>
+  <a class="side-link" href="#projects">
+    <i class="bi bi-images"></i> All Projects
+  </a>
 
-  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
-    <button class="btn-icon" id="close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
-    <button class="btn-icon" id="prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
-    <figure>
-      <img id="big" src="" alt="">
-      <figcaption>
-        <span id="caption"></span>
-        <a id="download" class="btn-gold" href="#" download><i class="bi bi-download"></i> Download</a>
-      </figcaption>
-    </figure>
-    <button class="btn-icon" id="next" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+  <div class="side-spacer"></div>
+
+  <a class="return-link" id="returnMain" href="#">
+    <i class="bi bi-arrow-left-circle"></i>
+    Return to Main Page
+  </a>
+
+  <div class="side-foot">CRAFTED WITH DETAIL · SELECTED WORKS</div>
+</aside>
+
+<!-- MOBILE MENU BAR -->
+<div class="mobile-bar">
+  <div class="mobile-brand">
+    <i class="bi bi-gem"></i> WORKS GALLERY
+  </div>
+  <button class="menu-btn" id="menuBtn">
+    <i class="bi bi-list"></i>
+  </button>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="home">
+
+  <section class="hero">
+    <div class="eyebrow">
+      <i class="bi bi-stars"></i>
+      A collection of selected projects
+    </div>
+
+    <h1>OUR <span>WORKS.</span></h1>
+
+    <p class="intro">
+      A showcase of ideas, creativity and craftsmanship.
+      Explore our latest work and project highlights.
+    </p>
+  </section>
+
+  <div class="gallery-heading" id="projects">
+    <h2><i class="bi bi-layers"></i> Selected Projects</h2>
+    <div class="count" id="count">Loading projects...</div>
   </div>
 
-  <footer>&copy; <span id="year"></span> My Gallery</footer>
+  <section class="gallery" id="gallery">
+    <div class="empty">
+      <i class="bi bi-images"></i>
+      <p>Loading gallery images...</p>
+    </div>
+  </section>
 
-  <script>
-// ===== SETTINGS =====
-const FOLDER = "images/";   // folder in your GitHub repo
-const MAX_IMAGES = 100;     // checks img1 up to img100
-const EXTENSIONS = ["jpg", "png", "jpeg", "JPG", "PNG"];
-// ====================
+  <footer>CRAFTED WITH DETAIL · SELECTED WORKS</footer>
 
-// PUT YOUR MAIN WEBSITE LINK HERE
-const MAIN_SITE = "https://your-main-website.com";
-document.querySelectorAll(".main-link").forEach(a => a.href = MAIN_SITE);
+</main>
 
-const $ = id => document.getElementById(id);
-let images = [];
-let current = 0;
+<!-- IMAGE PREVIEW -->
+<div class="lightbox" id="lightbox">
+  <button class="close-lightbox" id="closeLightbox">
+    <i class="bi bi-x-lg"></i>
+  </button>
+  <img id="lightboxImage" src="" alt="Project preview">
+</div>
 
-// Resolves with the file path if it loads, otherwise null
-function test(src) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => resolve(src);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
+<script>
 
-async function find(n) {
-  for (const ext of EXTENSIONS) {
-    const src = await test(`${FOLDER}img${n}.${ext}`);
-    if (src) return { src, file: `img${n}.${ext}`, name: `img${n}` };
+/* ==================================
+   CONFIGURATION
+================================== */
+
+// Your GitHub RAW images folder URL
+const GITHUB_IMAGE_BASE =
+"https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPOSITORY/main/images/";
+
+// Maximum image numbers to check
+const MAX_IMAGES_TO_CHECK = 100;
+
+// Your main website URL
+const MAIN_PAGE_URL = "YOUR_MAIN_PAGE_URL_HERE";
+
+
+/* ==================================
+   ELEMENTS
+================================== */
+
+const gallery = document.getElementById("gallery");
+const countLabel = document.getElementById("count");
+const loader = document.getElementById("galleryLoader");
+const loaderMessage = document.getElementById("loaderMessage");
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+
+const sidebar = document.getElementById("sidebar");
+
+let loadedProjects = [];
+
+
+/* ==================================
+   LOADER
+================================== */
+
+function hideLoader(message){
+  if(message){
+    loaderMessage.textContent = message;
   }
-  return null;
+
+  loader.classList.add("hide");
 }
 
-function addCard(item, index) {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.style.animationDelay = `${(index % 12) * 0.08}s`;
-  card.innerHTML = `
-    <div class="inner">
-      <button class="view" aria-label="View ${item.name}">
-        <img src="${item.src}" alt="${item.name}" loading="lazy">
-      </button>
-      <div class="bar">
-        <span>${item.file}</span>
-        <div class="actions">
-          <button class="btn-icon see" aria-label="View"><i class="bi bi-eye"></i></button>
-          <a class="btn-icon" href="${item.src}" download="${item.file}" aria-label="Download"><i class="bi bi-download"></i></a>
+
+/* ==================================
+   MAIN PAGE LINK
+================================== */
+
+const returnMain = document.getElementById("returnMain");
+
+returnMain.href = MAIN_PAGE_URL;
+
+returnMain.addEventListener("click",function(event){
+
+  if(
+    !MAIN_PAGE_URL ||
+    MAIN_PAGE_URL.includes("YOUR_MAIN_PAGE_URL_HERE")
+  ){
+    event.preventDefault();
+    alert("Please add your main website URL in MAIN_PAGE_URL.");
+  }
+
+});
+
+
+/* ==================================
+   GITHUB IMAGE DETECTION
+================================== */
+
+function tryImage(number,extensionIndex=0){
+
+  const extensions = ["jpg","png"];
+
+  return new Promise(resolve=>{
+
+    if(extensionIndex >= extensions.length){
+      return resolve(null);
+    }
+
+    const image = new Image();
+
+    const url =
+      `${GITHUB_IMAGE_BASE}img${number}.${extensions[extensionIndex]}`;
+
+    image.onload = () => {
+
+      resolve({
+        number,
+        url,
+        extension:extensions[extensionIndex]
+      });
+
+    };
+
+    image.onerror = () => {
+
+      tryImage(number,extensionIndex+1).then(resolve);
+
+    };
+
+    image.src = url;
+
+  });
+
+}
+
+
+/* ==================================
+   LOAD GALLERY
+================================== */
+
+async function loadGallery(){
+
+  try{
+
+    if(
+      GITHUB_IMAGE_BASE.includes("YOUR-USERNAME") ||
+      GITHUB_IMAGE_BASE.includes("YOUR-REPOSITORY")
+    ){
+
+      gallery.innerHTML = `
+        <div class="empty">
+          <i class="bi bi-github"></i>
+          <p>Configure your GitHub image folder URL.</p>
         </div>
+      `;
+
+      countLabel.textContent = "GITHUB SETUP REQUIRED";
+
+      hideLoader("Add your GitHub folder URL to get started.");
+
+      return;
+
+    }
+
+    countLabel.textContent = "FINDING PROJECTS...";
+    loaderMessage.textContent = "Checking your GitHub image folder...";
+
+    const checks = Array.from(
+      {length:MAX_IMAGES_TO_CHECK},
+      (_,i)=>tryImage(i+1)
+    );
+
+    const results = await Promise.all(checks);
+
+    loadedProjects = results
+      .filter(Boolean)
+      .sort((a,b)=>a.number-b.number);
+
+    renderGallery(loadedProjects);
+
+    hideLoader(
+      loadedProjects.length
+      ? `${loadedProjects.length} projects loaded.`
+      : "No matching JPG or PNG images found."
+    );
+
+  }catch(error){
+
+    console.error(error);
+
+    gallery.innerHTML = `
+      <div class="empty">
+        <i class="bi bi-exclamation-circle"></i>
+        <p>Unable to load images. Check your GitHub URL.</p>
       </div>
-    </div>`;
-  card.querySelectorAll(".view, .see").forEach(b => b.onclick = () => open(index));
-  $("gallery").appendChild(card);
+    `;
+
+    countLabel.textContent = "LOADING ERROR";
+
+    hideLoader("Something went wrong. Please try again.");
+
+  }
+
 }
 
-async function load() {
-  // Checks all numbers at the same time, so gaps in numbering are fine
-  const results = await Promise.all(
-    Array.from({ length: MAX_IMAGES }, (_, i) => find(i + 1))
-  );
-  images = results.filter(Boolean);
-  images.forEach(addCard);
-  $("empty").hidden = images.length > 0;
-  $("loader").classList.add("done");
+
+/* ==================================
+   DISPLAY PROJECT CARDS
+================================== */
+
+function renderGallery(projects){
+
+  countLabel.textContent =
+    `${projects.length} PROJECT${projects.length===1?"":"S"} FOUND`;
+
+  if(!projects.length){
+
+    gallery.innerHTML = `
+      <div class="empty">
+        <i class="bi bi-image"></i>
+        <p>No images found. Check filenames such as img1.jpg or img2.png.</p>
+      </div>
+    `;
+
+    return;
+
+  }
+
+  gallery.innerHTML = projects.map(project=>{
+
+    const fileName =
+      `img${project.number}.${project.extension}`;
+
+    return `
+
+      <article class="work-card">
+
+        <div class="image-wrap">
+
+          <img
+            src="${project.url}"
+            alt="Project ${project.number}"
+            loading="lazy"
+          >
+
+        </div>
+
+        <div class="card-info">
+
+          <h3>
+            PROJECT ${String(project.number).padStart(2,"0")}
+          </h3>
+
+          <span>SELECTED WORK</span>
+
+        </div>
+
+        <div class="card-actions">
+
+          <button
+            class="action-btn preview"
+            type="button"
+            data-image="${project.url}"
+          >
+            <i class="bi bi-arrows-fullscreen"></i>
+            Preview
+          </button>
+
+          <a
+            class="action-btn download"
+            href="${project.url}"
+            download="${fileName}"
+          >
+            <i class="bi bi-download"></i>
+            Download
+          </a>
+
+        </div>
+
+      </article>
+
+    `;
+
+  }).join("");
+
+
+  // Preview buttons
+  gallery.querySelectorAll(".preview").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+      openLightbox(button.dataset.image);
+
+    });
+
+  });
+
+
+  // Image click preview
+  gallery.querySelectorAll(".image-wrap img").forEach(img=>{
+
+    img.addEventListener("click",()=>{
+
+      openLightbox(img.src);
+
+    });
+
+  });
+
 }
 
-function show() {
-  const item = images[current];
-  $("big").src = item.src;
-  $("big").alt = item.name;
-  $("caption").textContent = `${item.file}  (${current + 1}/${images.length})`;
-  $("download").href = item.src;
-  $("download").download = item.file;
+
+/* ==================================
+   IMAGE LIGHTBOX
+================================== */
+
+function openLightbox(src){
+
+  lightboxImage.src = src;
+
+  lightbox.classList.add("open");
+
 }
 
-function open(i) {
-  current = i;
-  show();
-  $("lightbox").hidden = false;
-  document.body.style.overflow = "hidden";
+function closeLightbox(){
+
+  lightbox.classList.remove("open");
+
+  lightboxImage.src = "";
+
 }
 
-function close() {
-  $("lightbox").hidden = true;
-  document.body.style.overflow = "";
-}
+document.getElementById("closeLightbox")
+.addEventListener("click",closeLightbox);
 
-function move(step) {
-  current = (current + step + images.length) % images.length;
-  show();
-}
+lightbox.addEventListener("click",event=>{
 
-$("close").onclick = close;
-$("prev").onclick = () => move(-1);
-$("next").onclick = () => move(1);
-$("lightbox").onclick = e => { if (e.target.id === "lightbox") close(); };
+  if(event.target===lightbox){
+    closeLightbox();
+  }
 
-document.addEventListener("keydown", e => {
-  if ($("lightbox").hidden) return;
-  if (e.key === "Escape") close();
-  if (e.key === "ArrowLeft") move(-1);
-  if (e.key === "ArrowRight") move(1);
 });
 
-// Swipe on mobile
-let startX = 0;
-$("lightbox").addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
-$("lightbox").addEventListener("touchend", e => {
-  const diff = e.changedTouches[0].clientX - startX;
-  if (Math.abs(diff) > 50) move(diff > 0 ? -1 : 1);
+document.addEventListener("keydown",event=>{
+
+  if(event.key==="Escape"){
+    closeLightbox();
+  }
+
 });
 
-$("top").onclick = () => goTo(0);
 
-// Side menu
-function setMenu(openIt) {
-  $("side").classList.toggle("open", openIt);
-  $("menu").setAttribute("aria-expanded", openIt);
-}
-$("menu").onclick = () => setMenu(!$("side").classList.contains("open"));
+/* ==================================
+   MOBILE SIDEBAR
+================================== */
 
-function goTo(y) { setMenu(false); scrollTo({ top: y, behavior: "smooth" }); }
-$("all").onclick = () => goTo($("gallery").offsetTop);
+document.getElementById("menuBtn")
+.addEventListener("click",()=>{
 
-$("year").textContent = new Date().getFullYear();
-load();
-  </script>
+  sidebar.classList.add("open");
+
+});
+
+document.getElementById("sideClose")
+.addEventListener("click",()=>{
+
+  sidebar.classList.remove("open");
+
+});
+
+sidebar.querySelectorAll('a[href^="#"]')
+.forEach(link=>{
+
+  link.addEventListener("click",()=>{
+
+    sidebar.querySelectorAll(".side-link")
+    .forEach(item=>item.classList.remove("active"));
+
+    if(link.classList.contains("side-link")){
+      link.classList.add("active");
+    }
+
+    sidebar.classList.remove("open");
+
+  });
+
+});
+
+
+/* ==================================
+   START GALLERY
+================================== */
+
+loadGallery();
+
+</script>
+
 </body>
 </html>
